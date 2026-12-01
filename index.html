@@ -1,11 +1,187 @@
+
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>Retro Pong</title>
+
+    <style>
+        body {
+            background-color: #121212;
+            color: #8aff80;
+            font-family: monospace;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 45px;
+            letter-spacing: 8px;
+        }
+
+        canvas {
+            background-color: #000;
+            border: 3px solid #8aff80;
+            max-width: 95%;
+        }
+
+        p {
+            color: white;
+        }
+
+        button {
+            background-color: #8aff80;
+            color: black;
+            padding: 12px 25px;
+            font-family: monospace;
+            border: none;
+            cursor: pointer;
+        }
+    </style>
 </head>
+
 <body>
-    <h1>HOLA MUNDO</h1>
+
+    <h1>RETRO PONG</h1>
+    <p>Un clásico de los videojuegos arcade</p>
+
+    <h2 id="marcador">0 - 0</h2>
+
+    <canvas id="juego" width="600" height="350"></canvas>
+
+    <p>Utiliza las flechas ↑ y ↓ para jugar.</p>
+
+    <button onclick="reiniciar()">Reiniciar juego</button>
+
+    <script>
+        const canvas = document.getElementById("juego");
+        const ctx = canvas.getContext("2d");
+
+        let jugador = 135;
+        let computadora = 135;
+
+        let pelotaX = 300;
+        let pelotaY = 175;
+
+        let velocidadX = 4;
+        let velocidadY = 3;
+
+        let puntosJugador = 0;
+        let puntosComputadora = 0;
+
+        let teclas = {};
+
+        document.addEventListener("keydown", function(e) {
+            teclas[e.key] = true;
+
+            if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+                e.preventDefault();
+            }
+        });
+
+        document.addEventListener("keyup", function(e) {
+            teclas[e.key] = false;
+        });
+
+        function reiniciarPelota() {
+            pelotaX = 300;
+            pelotaY = 175;
+            velocidadX = -velocidadX;
+        }
+
+        function reiniciar() {
+            puntosJugador = 0;
+            puntosComputadora = 0;
+            jugador = 135;
+            computadora = 135;
+            reiniciarPelota();
+            actualizarMarcador();
+        }
+
+        function actualizarMarcador() {
+            document.getElementById("marcador").textContent =
+                puntosJugador + " - " + puntosComputadora;
+        }
+
+        function jugar() {
+
+            if (teclas["ArrowUp"] && jugador > 0) {
+                jugador -= 5;
+            }
+
+            if (teclas["ArrowDown"] && jugador < 270) {
+                jugador += 5;
+            }
+
+            if (computadora + 40 < pelotaY) {
+                computadora += 2.5;
+            }
+
+            if (computadora + 40 > pelotaY) {
+                computadora -= 2.5;
+            }
+
+            computadora = Math.max(0, Math.min(270, computadora));
+
+            pelotaX += velocidadX;
+            pelotaY += velocidadY;
+
+            if (pelotaY <= 7 || pelotaY >= 343) {
+                velocidadY = -velocidadY;
+            }
+
+            if (
+                velocidadX < 0 &&
+                pelotaX <= 27 &&
+                pelotaX >= 10 &&
+                pelotaY >= jugador &&
+                pelotaY <= jugador + 80
+            ) {
+                velocidadX = Math.abs(velocidadX);
+            }
+
+            if (
+                velocidadX > 0 &&
+                pelotaX >= 573 &&
+                pelotaX <= 590 &&
+                pelotaY >= computadora &&
+                pelotaY <= computadora + 80
+            ) {
+                velocidadX = -Math.abs(velocidadX);
+            }
+
+            if (pelotaX < 0) {
+                puntosComputadora++;
+                reiniciarPelota();
+            }
+
+            if (pelotaX > 600) {
+                puntosJugador++;
+                reiniciarPelota();
+            }
+
+            actualizarMarcador();
+
+            ctx.clearRect(0, 0, 600, 350);
+
+            ctx.fillStyle = "#8aff80";
+
+            ctx.fillRect(10, jugador, 10, 80);
+            ctx.fillRect(580, computadora, 10, 80);
+
+            for (let i = 0; i < 350; i += 25) {
+                ctx.fillRect(298, i, 4, 12);
+            }
+
+            ctx.beginPath();
+            ctx.arc(pelotaX, pelotaY, 7, 0, Math.PI * 2);
+            ctx.fill();
+
+            requestAnimationFrame(jugar);
+        }
+
+        jugar();
+    </script>
+
 </body>
 </html>
